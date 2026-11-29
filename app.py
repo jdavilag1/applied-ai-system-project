@@ -212,6 +212,22 @@ if st.button("Generate schedule", disabled=not owner.pets):
 
 if st.session_state.daily_plan is not None:
     st.text(scheduler.explain_plan(st.session_state.daily_plan))
+    # show whether the generated plan passed its reliability checks
+    validation_errors = scheduler.validate_daily_plan(
+        owner,
+        st.session_state.daily_plan,
+        on_date=date.today(),
+    )
+    if validation_errors:
+        st.error("Plan reliability check failed. Generate a new schedule before using this plan.")
+        for error in validation_errors:
+            st.caption(error)
+    else:
+        st.success(
+            "Reliability checks passed: all due tasks are accounted for, "
+            "and scheduled tasks fit the time budget and deadlines."
+        )
+
     conflict_warnings = st.session_state.get("conflict_warnings", [])
     if conflict_warnings:
         st.warning(

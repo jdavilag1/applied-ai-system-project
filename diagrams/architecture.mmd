@@ -1,0 +1,26 @@
+flowchart TD
+    Human["Pet owner"]
+    UI["Streamlit app<br/>app.py"]
+    State["Session state<br/>Owner, Pet, Task"]
+    Scheduler["Daily scheduler<br/>prioritize due tasks"]
+    Constraints["Scheduling constraints<br/>deadlines, daily time, day boundary"]
+    Validator["Reliability checks<br/>coverage, overlaps, limits, deadlines"]
+    Result{"Plan passes checks?"}
+    Output["Schedule and explanations<br/>or validation errors"]
+    Logs["Application logs<br/>plan totals and skipped tasks"]
+    Tests["Pytest suite<br/>scheduler and reliability tests"]
+    Core["Scheduling logic<br/>diagrams/pawpal_system.py"]
+
+    Human -->|"enters pets, tasks, preferences"| UI
+    UI -->|"stores and updates"| State
+    State -->|"household data and constraints"| Scheduler
+    Scheduler --> Core
+    Constraints -->|"applied during planning"| Core
+    Core -->|"candidate plan and skip reasons"| Validator
+    State -->|"due task assignments and time budget"| Validator
+    Validator --> Result
+    Result -->|"yes"| Output
+    Result -->|"no"| Output
+    Output -->|"reviews plan and adjusts inputs"| Human
+    Core -->|"records generation and unscheduled counts"| Logs
+    Tests -.->|"checks planning and validation behavior"| Core

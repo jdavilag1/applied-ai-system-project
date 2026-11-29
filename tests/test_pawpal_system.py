@@ -161,3 +161,46 @@ def test_scheduler_skips_task_that_cannot_finish_by_due_time() -> None:
 
     assert plan == []
     assert "Cannot finish by its due time" in scheduler.unscheduled_tasks[0][2]
+
+
+def test_generated_daily_plan_passes_reliability_checks() -> None:
+    pet = Pet("Mochi", "dog")
+    walk = Task("Walk", 20, due_time=time(8, 30))
+    grooming = Task("Grooming", 30)
+    pet.add_task(walk)
+    pet.add_task(grooming)
+    owner = Owner("Jordan", 40, pets=[pet])
+    scheduler = Scheduler(start_time=time(8, 0))
+
+    plan = scheduler.generate_daily_plan(owner, PLAN_DATE)
+
+    assert scheduler.validate_daily_plan(owner, plan, PLAN_DATE) == []
+    assert [(task.description, reason) for _, task, reason in scheduler.unscheduled_tasks] == [
+        ("Grooming", "Exceeds the owner's remaining daily time.")
+    ]
+
+
+def test_reliability_check_detects_unaccounted_due_tasks() -> None:
+    pet = Pet("Mochi", "dog")
+    pet.add_task(Task("Walk", 20))
+    owner = Owner("Jordan", 40, pets=[pet])
+    scheduler = Scheduler()
+
+    issues = scheduler.validate_daily_plan(owner, [], PLAN_DATE)
+
+    assert issues == ["1 due task(s) are not accounted for."]
+
+
+def test_reliability_check_detects_overlapping_schedule() -> None:
+    pet = Pet("Mochi", "dog")
+    walk = Task("Walk", 20, scheduled_time=time(8, 0))
+    feeding = Task("Feeding", 10, scheduled_time=time(8, 0))
+    pet.add_task(walk)
+    pet.add_task(feeding)
+    owner = Owner("Jordan", 60, pets=[pet])
+    scheduler = Scheduler(start_time=time(8, 0))
+    scheduler.unscheduled_tasks = []
+
+    issues = scheduler.validate_daily_plan(owner, [(pet, walk), (pet, feeding)], PLAN_DATE)
+
+    assert issues == ["'Feeding' has an invalid or overlapping start time."]

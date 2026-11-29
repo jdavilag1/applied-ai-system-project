@@ -1,8 +1,11 @@
 """Core data models and daily scheduling for PawPal+."""
 
+import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Iterable, Literal
+
+logger = logging.getLogger(__name__)
 
 Frequency = Literal["once", "daily", "weekly"]
 Priority = Literal["low", "medium", "high"]
@@ -257,7 +260,90 @@ class Scheduler:
             plan.append((pet, task))
             elapsed_minutes = end_elapsed
 
+        # validate the generated plan before returning it
+        validation_errors = self.validate_daily_plan(owner, plan, plan_date)
+        if validation_errors:
+            logger.error("Generated daily plan failed validation: %s", "; ".join(validation_errors))
+            raise RuntimeError("Generated daily plan failed validation.")
+
+        logger.info(
+            "Daily plan generated: %d scheduled task(s), %d unscheduled task(s), "
+            "%d minute(s) scheduled.",
+            len(plan),
+            len(self.unscheduled_tasks),
+            elapsed_minutes,
+        )
+        if self.unscheduled_tasks:
+            logger.warning(
+                "Daily plan left %d due task(s) unscheduled.",
+                len(self.unscheduled_tasks),
+            )
         return plan
+
+    def validate_daily_plan(
+        self,
+        owner: Owner,
+        plan: list[tuple[Pet, Task]],
+        on_date: date | None = None,
+    ) -> list[str]:
+        """Check that the plan accounts for due tasks and respects scheduling constraints."""
+        plan_date = on_date or date.today()
+        due_tasks = {
+            id(task): (pet, task)
+            for pet, task in owner.get_all_tasks()
+            if task.is_due(plan_date)
+        }
+        issues: list[str] = []
+        accounted_task_ids: set[int] = set()
+        start_minutes = self.start_time.hour * 60 + self.start_time.minute
+        elapsed_minutes = 0
+
+        for pet, task in plan:
+            task_id = id(task)
+            if task_id not in due_tasks or due_tasks[task_id][0] is not pet:
+                issues.append(f"{task.description!r} is not a due task assigned to {pet.name}.")
+            if task_id in accounted_task_ids:
+                issues.append(f"{task.description!r} appears more than once in the plan.")
+            accounted_task_ids.add(task_id)
+
+            expected_start = start_minutes + elapsed_minutes
+            actual_start = (
+                task.scheduled_time.hour * 60 + task.scheduled_time.minute
+                if task.scheduled_time is not None
+                else None
+            )
+            if actual_start != expected_start:
+                issues.append(f"{task.description!r} has an invalid or overlapping start time.")
+
+            if task.duration_minutes <= 0:
+                issues.append(f"{task.description!r} has a non-positive duration.")
+                continue
+            elapsed_minutes += task.duration_minutes
+            end_minutes = start_minutes + elapsed_minutes
+            if task.due_time is not None:
+                due_minutes = task.due_time.hour * 60 + task.due_time.minute
+                if end_minutes > due_minutes:
+                    issues.append(f"{task.description!r} finishes after its due time.")
+
+        if elapsed_minutes > owner.available_minutes_per_day:
+            issues.append("The plan exceeds the owner's available daily time.")
+        if start_minutes + elapsed_minutes > 1440:
+            issues.append("The plan extends beyond the end of the day.")
+
+        for pet, task, reason in self.unscheduled_tasks:
+            task_id = id(task)
+            if task_id not in due_tasks or due_tasks[task_id][0] is not pet:
+                issues.append(f"Unscheduled task {task.description!r} is not due for {pet.name}.")
+            if task_id in accounted_task_ids:
+                issues.append(f"{task.description!r} is both scheduled and unscheduled.")
+            accounted_task_ids.add(task_id)
+            if not reason.strip():
+                issues.append(f"Unscheduled task {task.description!r} has no explanation.")
+
+        missing_task_ids = due_tasks.keys() - accounted_task_ids
+        if missing_task_ids:
+            issues.append(f"{len(missing_task_ids)} due task(s) are not accounted for.")
+        return issues
 
     def explain_plan(self, plan: list[tuple[Pet, Task]]) -> str:
         """Format scheduled and skipped tasks as a readable summary."""

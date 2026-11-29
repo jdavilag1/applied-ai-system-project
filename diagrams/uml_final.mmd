@@ -44,6 +44,7 @@ classDiagram
         +filter_tasks(owner, completed, pet_name): list of (Pet, Task)
         +detect_conflicts(assignments): list~str~
         +generate_daily_plan(owner, on_date): list of (Pet, Task)
+        +validate_daily_plan(owner, plan, on_date): list~str~
         +explain_plan(plan): str
         -_sort_key(pet, task, owner): tuple
         -_add_minutes(start, minutes): time
