@@ -41,19 +41,42 @@ Add pets and care tasks in the browser, then click **Generate schedule**. Review
 
 ## Sample interactions
 
-Examples assume the schedule starts at 08:00.
+Examples assume the schedule starts at 08:00. Each block shows sample input and the scheduler's output.
 
-**Tasks fit:** With 45 available minutes, a 5-minute medication due at 08:15, a 25-minute walk due at 09:00, and 10-minute feeding task, the app schedules them at 08:00, 08:05, and 08:30. It reports that reliability checks passed.
-
-**A task does not fit:** With 30 available minutes, a 20-minute walk and 15-minute grooming task, the app schedules the walk and reports:
+**Tasks fit:**
 
 ```text
+Input: 45 minutes available; medication 5 min (due 08:15); walk 25 min (due 09:00); feeding 10 min.
+Output:
+08:00 - Medication (5 min)
+08:05 - Walk (25 min)
+08:30 - Feeding (10 min)
+Reliability checks passed
+```
+
+**A task does not fit:**
+
+```text
+Input: 30 minutes available; walk 20 min; grooming 15 min.
+Output:
+08:00 - Walk (20 min)
 Not scheduled:
 - Grooming: Exceeds the owner's remaining daily time.
 Reliability checks passed
 ```
 
-The check passes because every due task is scheduled or has a skip reason; it does not mean every task fits.
+**Deadline cannot be met:**
+
+```text
+Input: 60 minutes available; medication 15 min (due 08:10).
+Output:
+No tasks fit the schedule.
+Not scheduled:
+- Medication: Cannot finish by its due time (08:10).
+Reliability checks passed
+```
+
+A reliability check can pass when a task is skipped if the task has a clear reason. It verifies accounting and scheduling constraints, not whether care decisions are medically appropriate.
 
 ## Design decisions
 
@@ -64,7 +87,7 @@ The check passes because every due task is scheduled or has a skip reason; it do
 
 ## Testing
 
-The latest `python -m pytest` run passed **13/13 tests**. Tests cover task completion and recurrence, ownership, sorting and filtering, time limits, deadlines, conflicts, and reliability checks. I also smoke-tested the Streamlit app and ran the command-line demo.
+The latest `python -m pytest` run passed **13/13 tests**. Tests cover task completion and recurrence, ownership, sorting and filtering, time limits, deadlines, conflicts, and reliability checks. I also smoke-tested the Streamlit app and ran the command-line demo. See [reproducible run evidence](evidence/run_evidence.md) for commands and output.
 
 The tests show the planner behaves as expected in the cases covered; they do not prove every schedule is suitable. No user study has tested whether its priorities match real owners' needs. Reliability checks also do not assess medical safety.
 
