@@ -90,7 +90,7 @@ If the plan is valid but some due tasks cannot be scheduled, the app shows a war
 
 ## Testing
 
-Run `python evaluate.py` to check three predefined end-to-end inputs twice each, compare their complete results for consistency, and print a pass/fail score. Run `python -m pytest` for unit tests covering task completion and recurrence, ownership, sorting and filtering, time limits, deadlines, conflicts, reliability checks, and the evaluation harness. The Streamlit app can also be smoke-tested with the command in [reproducible run evidence](evidence/run_evidence.md).
+Run `python evaluate.py` to check three predefined end-to-end inputs twice each, compare their complete results for consistency, and print a pass/fail score. Run `python -m pytest` for unit tests covering task completion and recurrence, ownership, sorting and filtering, time limits, deadlines, conflicts, reliability checks, and the evaluation harness.
 
 The evaluator and tests show the planner behaves as expected in the cases covered; they do not prove every schedule is suitable. No user study has tested whether its priorities match real owners' needs. Reliability checks also do not assess medical safety.
 
