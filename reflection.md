@@ -36,9 +36,9 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **b. Judgment and verification**
 
-- I accepted the suggestion to validate schedules inside the planning workflow, so invalid plans are not returned to either the app or command-line caller. I also added an evaluation harness that runs each fixed preference, time-budget, and deadline scenario twice and compares its schedule and skip explanations.
-- I rejected expanding this project into generative or veterinary advice. It has no verified veterinary knowledge source, and deterministic scheduling is more explainable for the organizational goal.
-- I verified these changes with the evaluation command, automated tests, and a Streamlit startup smoke test.
+- I accepted the suggestion to add a bounded Gemini feature: classify task descriptions into a fixed set of categories, then pass the validated category into the existing scheduler. I also kept plan validation in the scheduling workflow.
+- I rejected asking Gemini to set medical urgency or give veterinary advice because the project has no verified veterinary knowledge source.
+- The AI evaluation repeats each of three fixed descriptions and checks both the expected label and consistency. Unit tests mock Gemini so they run without an API key; the live evaluation requires a configured key and uses the default model.
 
 ---
 
@@ -51,8 +51,8 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **b. Confidence**
 
-- I am fairly confident in the tested cases because all 14 tests pass and all three evaluation scenarios pass.
-- These checks cover programmed scheduling rules, not medical appropriateness or every possible schedule.
+- Unit tests cover local parsing, API configuration handling, and repeatability evaluation logic. Live model consistency must be checked with `python evaluate_ai.py`.
+- These checks cover selected labels and programmed scheduling rules, not medical appropriateness or every possible schedule.
 
 ---
 
@@ -64,7 +64,7 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **b. What you would improve**
 
-- I would improve conflict detection so it checks overlapping durations, not just exact start times, and ask real owners whether the priority rules match their needs.
+- I would improve conflict detection so it checks overlapping durations, not just exact start times, and evaluate Gemini's categorization on a larger set of real owner-written tasks.
 
 **c. Key takeaway**
 

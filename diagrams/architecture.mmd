@@ -2,17 +2,23 @@ flowchart TD
     Human["Pet owner"]
     UI["Streamlit app<br/>app.py"]
     State["Session state<br/>Owner, Pet, Task"]
+    Gemini["Gemini API<br/>structured category suggestion"]
+    CategoryCheck["Category validation<br/>allowed labels and JSON shape"]
     Scheduler["Daily scheduler<br/>prioritize due tasks"]
     Constraints["Scheduling constraints<br/>deadlines, daily time, day boundary"]
     Validator["Reliability checks<br/>coverage, overlaps, limits, deadlines"]
     Result{"Plan passes checks?"}
     Output["Schedule and explanations<br/>or validation errors"]
-    Evaluation["Evaluation harness<br/>evaluate.py; 3 fixed scenarios"]
+    Evaluation["Scheduler evaluation<br/>evaluate.py"]
+    AIEvaluation["AI evaluation<br/>evaluate_ai.py; repeated fixed prompts"]
     Tests["Pytest suite<br/>scheduler and reliability tests"]
     Core["Scheduling logic<br/>diagrams/pawpal_system.py"]
 
     Human -->|"enters pets, tasks, preferences"| UI
     UI -->|"stores and updates"| State
+    UI -->|"explicit AI-category action"| Gemini
+    Gemini -->|"JSON category and rationale"| CategoryCheck
+    CategoryCheck -->|"validated category for new Task"| State
     State -->|"household data and constraints"| Scheduler
     Scheduler --> Core
     Constraints -->|"applied during planning"| Core
@@ -23,4 +29,5 @@ flowchart TD
     Result -->|"no"| Output
     Output -->|"reviews plan and adjusts inputs"| Human
     Evaluation -->|"builds representative inputs and checks results"| Core
+    AIEvaluation -->|"repeats category prompts and compares labels"| Gemini
     Tests -.->|"checks planning and validation behavior"| Core

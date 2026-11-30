@@ -17,6 +17,12 @@ Summary: 3/3 scenarios passed (100%).
 
 The script runs the real scheduler twice on each of three fixed inputs, checks the expected schedule and reliability validation, and compares scheduled times and skip explanations between runs. It exits unsuccessfully if any scenario fails or produces inconsistent results.
 
+## Gemini category evaluation
+
+**Command:** `python evaluate_ai.py`
+
+This makes six live Gemini requests (two per fixed task description), so it requires a valid `GEMINI_API_KEY` and network access. The output depends on the model response and the API's availability; see the example in the README. This live evaluation was not run as part of the offline verification.
+
 ## Automated tests
 
 **Command:** `python -m pytest`
@@ -25,14 +31,15 @@ The script runs the real scheduler twice on each of three fixed inputs, checks t
 
 ```text
 ============================= test session starts =============================
-collected 14 items
+collected 20 items
 
 tests\test_pawpal_system.py ..............                               [100%]
+tests\test_ai_assistant.py ......                                         [100%]
 
-============================== 14 passed in 0.05s ==============================
+============================== 20 passed in 0.56s ==============================
 ```
 
-The tests cover task completion and recurrence, owner/pet/task relationships, sorting and filtering, shared time limits, deadlines, conflicts, and reliability validation.
+The tests cover task completion and recurrence, owner/pet/task relationships, sorting and filtering, shared time limits, deadlines, conflicts, reliability validation, Gemini response checks, and AI repeatability evaluation logic. Gemini calls are mocked in this offline suite.
 
 ## Command-line demo
 

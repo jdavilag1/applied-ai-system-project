@@ -2,6 +2,7 @@ from datetime import date, time
 
 import streamlit as st
 
+from ai_assistant import AIServiceError, suggest_task_category
 from diagrams.pawpal_system import Owner, Pet, Scheduler, Task
 
 st.set_page_config(page_title="PawPal+", page_icon="🐾", layout="centered")
@@ -79,6 +80,10 @@ if owner.pets:
     )
     selected_pet = owner.pets[selected_pet_index]
 
+    st.caption(
+        "Gemini can suggest a task category. AI categories are for organization, "
+        "not veterinary advice."
+    )
     with st.form("add_task_form", clear_on_submit=True):
         task_description = st.text_input("Task description", placeholder="Morning walk")
         task_col1, task_col2 = st.columns(2)
@@ -91,24 +96,45 @@ if owner.pets:
             priority = st.selectbox("Priority", ["low", "medium", "high"], index=2)
             due_time = st.time_input("Complete by (optional)", value=time(9, 0))
         category = st.text_input("Category", value="general")
-        add_task_submitted = st.form_submit_button("Add task")
+        add_task_submitted = st.form_submit_button("Add task manually")
+        ai_task_submitted = st.form_submit_button("Add task with Gemini category")
 
-    if add_task_submitted:
+    if add_task_submitted or ai_task_submitted:
         if not task_description.strip():
             st.error("Enter a description for the task.")
         else:
-            selected_pet.add_task(
-                Task(
-                    description=task_description.strip(),
-                    duration_minutes=int(duration),
-                    frequency=frequency,
-                    priority=priority,
-                    due_time=due_time,
-                    category=category.strip() or "general",
+            suggestion = None
+            if ai_task_submitted:
+                try:
+                    suggestion = suggest_task_category(task_description)
+                except AIServiceError as error:
+                    st.error(str(error))
+
+            if add_task_submitted or suggestion is not None:
+                task_category = (
+                    suggestion.category
+                    if suggestion is not None
+                    else category.strip() or "general"
                 )
-            )
-            st.session_state.daily_plan = None
-            st.success(f"Added task for {selected_pet.name}.")
+                selected_pet.add_task(
+                    Task(
+                        description=task_description.strip(),
+                        duration_minutes=int(duration),
+                        frequency=frequency,
+                        priority=priority,
+                        due_time=due_time,
+                        category=task_category,
+                    )
+                )
+                st.session_state.daily_plan = None
+                if suggestion is not None:
+                    st.success(
+                        f"Added task for {selected_pet.name} with Gemini's "
+                        f"suggested category: {suggestion.category}."
+                    )
+                    st.caption(suggestion.rationale)
+                else:
+                    st.success(f"Added task for {selected_pet.name}.")
 
     st.subheader("All Tasks")
     filter_col, status_col = st.columns(2)
@@ -146,6 +172,7 @@ if owner.pets:
                 {
                     "Pet": pet.name,
                     "Task": task.description,
+                    "Category": task.category,
                     "Due by": task.time or "Not set",
                     "Duration (min)": task.duration_minutes,
                     "Priority": task.priority,
@@ -165,6 +192,7 @@ if owner.pets:
                     [
                         {
                             "Task": task.description,
+                            "Category": task.category,
                             "Duration (min)": task.duration_minutes,
                             "Priority": task.priority,
                             "Frequency": task.frequency,
