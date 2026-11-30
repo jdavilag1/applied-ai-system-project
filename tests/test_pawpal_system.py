@@ -3,6 +3,7 @@ from datetime import date, time
 import pytest
 
 from diagrams.pawpal_system import Owner, Pet, Scheduler, Task
+from evaluate import run_evaluations
 
 
 PLAN_DATE = date(2026, 10, 12)
@@ -204,3 +205,7 @@ def test_reliability_check_detects_overlapping_schedule() -> None:
     issues = scheduler.validate_daily_plan(owner, [(pet, walk), (pet, feeding)], PLAN_DATE)
 
     assert issues == ["'Feeding' has an invalid or overlapping start time."]
+
+
+def test_evaluation_harness_passes_all_predefined_scenarios() -> None:
+    assert run_evaluations() == (3, 3)

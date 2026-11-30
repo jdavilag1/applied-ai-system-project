@@ -31,12 +31,14 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **a. How you used AI**
 
-- I used the AI coding assistant to brainstorm the UML, write class code, add tests, connect the Streamlit UI, and update the documentation.
-- Asking it to explain a specific feature and then run tests was most helpful.
+- I used an AI coding assistant to brainstorm the UML, implement and debug the scheduler and Streamlit UI, add tests, and update documentation.
+- Asking it to explain a specific behavior and then verify it with tests was most helpful.
 
 **b. Judgment and verification**
 
-- I changed the first conflict-check idea so it only gives a warning and does not stop the program. I ran the tests and the command-line demo to check it.
+- I accepted the suggestion to validate schedules inside the planning workflow, so invalid plans are not returned to either the app or command-line caller. I also added a repeatable evaluation harness that checks preference ordering, time-budget skips, and deadline handling.
+- I rejected expanding this project into generative or veterinary advice. It has no verified veterinary knowledge source, and deterministic scheduling is more explainable for the organizational goal.
+- I verified these changes with the evaluation command, automated tests, and a Streamlit startup smoke test.
 
 ---
 
@@ -49,8 +51,8 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **b. Confidence**
 
-- I am fairly confident in the tested cases because all 10 tests pass.
-- I would next test overlapping task durations and unusual time limits.
+- I am fairly confident in the tested cases because all 14 tests pass and all three evaluation scenarios pass.
+- These checks cover programmed scheduling rules, not medical appropriateness or every possible schedule.
 
 ---
 
@@ -62,7 +64,7 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **b. What you would improve**
 
-- I would improve conflict detection so it checks overlapping durations, not just exact start times.
+- I would improve conflict detection so it checks overlapping durations, not just exact start times, and ask real owners whether the priority rules match their needs.
 
 **c. Key takeaway**
 

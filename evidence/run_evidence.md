@@ -2,6 +2,21 @@
 
 Run these commands from the repository root after installing dependencies with `python -m pip install -r requirements.txt`.
 
+## End-to-end evaluation
+
+**Command:** `python evaluate.py`
+
+**Output:**
+
+```text
+PASS | owner preference ordering | scheduled: Breakfast, Morning walk
+PASS | shared time-budget guardrail | skipped: [('Breakfast', "Exceeds the owner's remaining daily time.")]
+PASS | deadline guardrail | scheduled: Breakfast; skipped: [('Medication', 'Cannot finish by its due time (08:10).')]
+Summary: 3/3 scenarios passed (100%).
+```
+
+The script runs the real scheduler on three fixed inputs and checks the resulting schedule, skip explanation, and reliability validation. It exits unsuccessfully if any scenario fails.
+
 ## Automated tests
 
 **Command:** `python -m pytest`
@@ -10,11 +25,11 @@ Run these commands from the repository root after installing dependencies with `
 
 ```text
 ============================= test session starts =============================
-collected 13 items
+collected 14 items
 
-tests\test_pawpal_system.py .............                                [100%]
+tests\test_pawpal_system.py ..............                               [100%]
 
-============================== 13 passed in 0.04s ==============================
+============================== 14 passed in 0.05s ==============================
 ```
 
 The tests cover task completion and recurrence, owner/pet/task relationships, sorting and filtering, shared time limits, deadlines, conflicts, and reliability validation.

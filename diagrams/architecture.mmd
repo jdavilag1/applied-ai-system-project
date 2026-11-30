@@ -7,7 +7,7 @@ flowchart TD
     Validator["Reliability checks<br/>coverage, overlaps, limits, deadlines"]
     Result{"Plan passes checks?"}
     Output["Schedule and explanations<br/>or validation errors"]
-    Logs["Application logs<br/>plan totals and skipped tasks"]
+    Evaluation["Evaluation harness<br/>evaluate.py; 3 fixed scenarios"]
     Tests["Pytest suite<br/>scheduler and reliability tests"]
     Core["Scheduling logic<br/>diagrams/pawpal_system.py"]
 
@@ -22,5 +22,5 @@ flowchart TD
     Result -->|"yes"| Output
     Result -->|"no"| Output
     Output -->|"reviews plan and adjusts inputs"| Human
-    Core -->|"records generation and unscheduled counts"| Logs
+    Evaluation -->|"builds representative inputs and checks results"| Core
     Tests -.->|"checks planning and validation behavior"| Core
