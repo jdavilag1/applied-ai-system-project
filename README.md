@@ -79,7 +79,7 @@ Summary: 3/3 scenarios passed (100%).
 
 **Result:** Medication is skipped with `Cannot finish by its due time (08:10).`; breakfast is scheduled at 08:00, and the reliability checks pass.
 
-A reliability check can pass when a task is skipped if the task has a clear reason. It verifies accounting and scheduling constraints, not whether care decisions are medically appropriate.
+If the plan is valid but some due tasks cannot be scheduled, the app shows a warning with the number of skipped tasks and their individual reasons. If no due tasks were skipped, it shows a success message. Validation verifies accounting and scheduling constraints, not whether care decisions are medically appropriate.
 
 ## Design decisions
 

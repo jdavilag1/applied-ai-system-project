@@ -222,10 +222,18 @@ if st.session_state.daily_plan is not None:
         st.error("Plan reliability check failed. Generate a new schedule before using this plan.")
         for error in validation_errors:
             st.caption(error)
+    elif scheduler.unscheduled_tasks:
+        skipped_count = len(scheduler.unscheduled_tasks)
+        task_label = "task" if skipped_count == 1 else "tasks"
+        st.warning(
+            f"Plan validated, but {skipped_count} due {task_label} could not be "
+            "scheduled. Review the reasons above; scheduled tasks respect the "
+            "available-time and deadline constraints."
+        )
     else:
         st.success(
-            "Reliability checks passed: all due tasks are accounted for, "
-            "and scheduled tasks fit the time budget and deadlines."
+            "Plan validated: no due tasks were skipped, and scheduled tasks "
+            "respect the available-time and deadline constraints."
         )
 
     conflict_warnings = st.session_state.get("conflict_warnings", [])
