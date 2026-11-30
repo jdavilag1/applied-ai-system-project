@@ -8,7 +8,7 @@ The original system's goal is to make everyday care easier to organize and revie
 
 ## Extension: integrated reliability checks
 
-The scheduler validates every generated plan before returning it. It checks that each due task is either scheduled or has a skip reason, scheduled times do not overlap, and the plan respects the household time budget, deadlines, and end of day. The Streamlit UI reports the validation result, while `evaluate.py` runs three repeatable end-to-end scenarios covering owner preferences, time-budget skips, and deadlines. These checks improve consistency and explainability; they do not assess veterinary safety.
+The scheduler validates every generated plan before returning it. It checks that each due task is either scheduled or has a skip reason, scheduled times do not overlap, and the plan respects the household time budget, deadlines, and end of day. The Streamlit UI reports the validation result, while `evaluate.py` runs each of three fixed scenarios twice and compares the full scheduled-task times and skip reasons. These checks test consistency of this deterministic scheduler, not a generative AI model, and do not assess veterinary safety.
 
 ## Architecture
 
@@ -61,9 +61,9 @@ python main.py
 Examples assume the schedule starts at 08:00. The evaluation harness uses a fixed date and prints:
 
 ```text
-PASS | owner preference ordering | scheduled: Breakfast, Morning walk
-PASS | shared time-budget guardrail | skipped: [('Breakfast', "Exceeds the owner's remaining daily time.")]
-PASS | deadline guardrail | scheduled: Breakfast; skipped: [('Medication', 'Cannot finish by its due time (08:10).')]
+PASS | owner preference ordering | scheduled: [('Breakfast', '08:00'), ('Morning walk', '08:10')]; skipped: [] | repeatable: yes
+PASS | shared time-budget guardrail | scheduled: [('Walk', '08:00')]; skipped: [('Breakfast', "Exceeds the owner's remaining daily time.")] | repeatable: yes
+PASS | deadline guardrail | scheduled: [('Breakfast', '08:00')]; skipped: [('Medication', 'Cannot finish by its due time (08:10).')] | repeatable: yes
 Summary: 3/3 scenarios passed (100%).
 ```
 
@@ -90,7 +90,7 @@ If the plan is valid but some due tasks cannot be scheduled, the app shows a war
 
 ## Testing
 
-Run `python evaluate.py` to check three predefined end-to-end inputs and print a pass/fail score. Run `python -m pytest` for unit tests covering task completion and recurrence, ownership, sorting and filtering, time limits, deadlines, conflicts, reliability checks, and the evaluation harness. The Streamlit app can also be smoke-tested with the command in [reproducible run evidence](evidence/run_evidence.md).
+Run `python evaluate.py` to check three predefined end-to-end inputs twice each, compare their complete results for consistency, and print a pass/fail score. Run `python -m pytest` for unit tests covering task completion and recurrence, ownership, sorting and filtering, time limits, deadlines, conflicts, reliability checks, and the evaluation harness. The Streamlit app can also be smoke-tested with the command in [reproducible run evidence](evidence/run_evidence.md).
 
 The evaluator and tests show the planner behaves as expected in the cases covered; they do not prove every schedule is suitable. No user study has tested whether its priorities match real owners' needs. Reliability checks also do not assess medical safety.
 

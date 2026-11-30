@@ -36,7 +36,7 @@ The check groups tasks by start time in one pass instead of comparing every pair
 
 **b. Judgment and verification**
 
-- I accepted the suggestion to validate schedules inside the planning workflow, so invalid plans are not returned to either the app or command-line caller. I also added a repeatable evaluation harness that checks preference ordering, time-budget skips, and deadline handling.
+- I accepted the suggestion to validate schedules inside the planning workflow, so invalid plans are not returned to either the app or command-line caller. I also added an evaluation harness that runs each fixed preference, time-budget, and deadline scenario twice and compares its schedule and skip explanations.
 - I rejected expanding this project into generative or veterinary advice. It has no verified veterinary knowledge source, and deterministic scheduling is more explainable for the organizational goal.
 - I verified these changes with the evaluation command, automated tests, and a Streamlit startup smoke test.
 

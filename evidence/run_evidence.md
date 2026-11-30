@@ -9,13 +9,13 @@ Run these commands from the repository root after installing dependencies with `
 **Output:**
 
 ```text
-PASS | owner preference ordering | scheduled: Breakfast, Morning walk
-PASS | shared time-budget guardrail | skipped: [('Breakfast', "Exceeds the owner's remaining daily time.")]
-PASS | deadline guardrail | scheduled: Breakfast; skipped: [('Medication', 'Cannot finish by its due time (08:10).')]
+PASS | owner preference ordering | scheduled: [('Breakfast', '08:00'), ('Morning walk', '08:10')]; skipped: [] | repeatable: yes
+PASS | shared time-budget guardrail | scheduled: [('Walk', '08:00')]; skipped: [('Breakfast', "Exceeds the owner's remaining daily time.")] | repeatable: yes
+PASS | deadline guardrail | scheduled: [('Breakfast', '08:00')]; skipped: [('Medication', 'Cannot finish by its due time (08:10).')] | repeatable: yes
 Summary: 3/3 scenarios passed (100%).
 ```
 
-The script runs the real scheduler on three fixed inputs and checks the resulting schedule, skip explanation, and reliability validation. It exits unsuccessfully if any scenario fails.
+The script runs the real scheduler twice on each of three fixed inputs, checks the expected schedule and reliability validation, and compares scheduled times and skip explanations between runs. It exits unsuccessfully if any scenario fails or produces inconsistent results.
 
 ## Automated tests
 
